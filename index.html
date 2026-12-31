@@ -32,11 +32,7 @@
   /* Ambient fixed layer — romantic looping shapes + fireworks */
   .ambient {
     position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: min(100vw, 430px);
-    transform: translateX(-50%);
+    inset: 0;
     z-index: 20;
     pointer-events: none;
     overflow: hidden;
@@ -142,14 +138,10 @@
   /* Page shell */
   .page {
     position: relative;
-    width: min(100vw, 430px);
-    margin: 0 auto;
+    width: 100%;
+    min-height: 100vh;
     background: var(--paper);
-    box-shadow: 0 0 90px rgba(10, 4, 7, 0.45);
     overflow: hidden;
-  }
-  @media (min-width: 480px) {
-    .page { min-height: 100vh; }
   }
 
   .grain {
@@ -513,7 +505,7 @@
   /* Progress dots */
   .progress-nav {
     position: fixed;
-    right: max(12px, calc((100vw - 430px) / 2 + 12px));
+    right: 14px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 30;
@@ -816,6 +808,26 @@
   .letter-intro.is-opening .env-flap { transform: rotateX(168deg); }
   .letter-intro.is-opening .env-letter { transform: translateY(-58%) scale(1); }
   .letter-intro.is-opening .env-seal { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+
+  @media (min-width: 700px) {
+    .thread-rail { left: calc(50% - 250px); }
+    .linked-rings {
+      width: min(80vw, 620px);
+      margin: calc(min(80vw, 620px) / -2) 0 0 calc(min(80vw, 620px) / -2);
+    }
+    .chapter { padding-left: 28px; padding-right: 28px; }
+    .chapter-inner { max-width: 520px; margin: 0 auto; }
+    .chapter-copy { max-width: 460px; padding: 28px 30px 26px; }
+    .headline { font-size: 30px; }
+    .subtitle { font-size: 15px; }
+    .body p { font-size: 14.5px; }
+    .c1 .photo-card { height: min(560px, 58dvh); max-width: min(80vw, 440px); }
+    .c2 .photo-card { width: min(80vw, 500px); }
+    .c3 .photo-card { width: min(80vw, 520px); }
+    .c4 .photo-card { width: min(76vw, 490px); }
+    .c5 .mirror-stack { width: min(80vw, 510px); }
+    .c4 .orbit { width: min(70vw, 520px); }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
