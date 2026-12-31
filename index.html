@@ -633,21 +633,26 @@
     text-indent: 0.34em;
     color: var(--mauve);
   }
-  .lock-track {
-    position: relative;
-    width: 132px;
-    height: 1px;
-    margin-top: 30px;
-    background: rgba(74, 46, 53, 0.14);
-    overflow: hidden;
+  .lock-heart {
+    width: 58px;
+    height: 58px;
+    margin-top: 26px;
+    overflow: visible;
   }
-  .lock-fill {
-    position: absolute;
-    inset: 0;
-    background: var(--gold);
-    transform-origin: left center;
-    transform: scaleX(0);
-    transition: transform 900ms linear;
+  .lock-heart .ghost {
+    fill: none;
+    stroke: rgba(74, 46, 53, 0.14);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lock-heart .fill {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 8px rgba(201, 162, 75, 0.4));
   }
 
   /* Romantic loading screen — two rings meeting, gold heart drawn */
@@ -749,20 +754,15 @@
     40%  { opacity: 0.75; }
     100% { transform: translateY(-18px) scale(1.1); opacity: 0; }
   }
-  .loader-track {
-    position: relative;
-    width: 116px;
-    height: 1px;
-    background: rgba(74, 46, 53, 0.14);
-    overflow: hidden;
-  }
-  .loader-fill {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, var(--mauve), var(--gold));
-    transform-origin: left center;
-    transform: scaleX(0.06);
-    transition: transform 420ms var(--ease);
+  .loader-progress {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    opacity: 0.85;
+    transition: stroke-dashoffset 420ms var(--ease);
   }
 
   /* Interactive sealed letter intro */
@@ -893,6 +893,48 @@
     .c4 .orbit { width: min(70vw, 520px); }
   }
 
+  /* Side garlands — fill the left/right space on wide screens */
+  .side-ornament {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 118px;
+    z-index: 18;
+    pointer-events: none;
+    display: none;
+  }
+  .side-ornament.left { left: max(10px, calc(50% - 480px)); }
+  .side-ornament.right { right: max(10px, calc(50% - 480px)); }
+  @media (min-width: 900px) {
+    .side-ornament { display: block; }
+  }
+  .side-ornament svg {
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    animation: garland-sway 7s ease-in-out infinite alternate;
+  }
+  .side-ornament.right svg { animation-direction: alternate-reverse; }
+  @keyframes garland-sway {
+    from { transform: rotate(-1.4deg); }
+    to   { transform: rotate(1.4deg); }
+  }
+  .garland-stem { fill: none; stroke: rgba(184, 136, 154, 0.45); stroke-width: 1; }
+  .garland-leaf { fill: rgba(184, 136, 154, 0.3); }
+  .garland-heart { fill: none; stroke: var(--gold); stroke-width: 1; opacity: 0.6; }
+  body.is-night .garland-stem { stroke: rgba(201, 162, 75, 0.35); }
+  body.is-night .garland-leaf { fill: rgba(201, 162, 75, 0.16); }
+  .garland-light { fill: rgba(201, 162, 75, 0.9); opacity: 0; }
+  body.is-night .garland-light {
+    opacity: 1;
+    animation: light-twinkle 2.8s ease-in-out infinite;
+    animation-delay: var(--tw, 0s);
+  }
+  @keyframes light-twinkle {
+    0%, 100% { opacity: 0.35; }
+    50%      { opacity: 1; filter: drop-shadow(0 0 6px rgba(201, 162, 75, 0.8)); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -924,6 +966,9 @@
   </div>
   <canvas id="fx"></canvas>
 </div>
+
+<div class="side-ornament left" aria-hidden="true"><svg viewBox="0 0 120 900" preserveAspectRatio="xMidYMin meet"></svg></div>
+<div class="side-ornament right" aria-hidden="true"><svg viewBox="0 0 120 900" preserveAspectRatio="xMidYMin meet"></svg></div>
 
 <nav class="progress-nav" id="progressNav" aria-label="Navigasi bab"></nav>
 
@@ -1025,6 +1070,7 @@
     <svg class="loader-rings" viewBox="0 0 210 210">
       <circle class="loader-ring left" cx="92" cy="105" r="74"/>
       <circle class="loader-ring right" cx="118" cy="105" r="74"/>
+      <circle class="loader-progress" id="loaderProgress" cx="105" cy="105" r="99"/>
     </svg>
     <svg class="loader-heart" viewBox="0 0 64 64">
       <path d="M32 54 10.5 33.8a12.4 12.4 0 0 1 17.5-17.5L32 20.3l4-4a12.4 12.4 0 0 1 17.5 17.5L32 54Z"/>
@@ -1034,16 +1080,18 @@
     <span class="loader-dot d3"></span>
     <span class="loader-dot d4"></span>
   </div>
-  <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
 </div>
 
-<div class="lock-screen" id="lockScreen" role="status">
-  <div class="lock-clock" id="lockClock" aria-label="Hitung mundur menuju tengah malam WIB">
-    <span id="lockH">00</span><span class="lock-sep">:</span><span id="lockM">00</span><span class="lock-sep">:</span><span id="lockS">00</span>
+  <div class="lock-screen" id="lockScreen" role="status">
+    <div class="lock-clock" id="lockClock" aria-label="Hitung mundur menuju tengah malam WIB">
+      <span id="lockH">00</span><span class="lock-sep">:</span><span id="lockM">00</span><span class="lock-sep">:</span><span id="lockS">00</span>
+    </div>
+    <div class="lock-zone">WIB</div>
+    <svg class="lock-heart" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="ghost" d="M32 54 10.5 33.8a12.4 12.4 0 0 1 17.5-17.5L32 20.3l4-4a12.4 12.4 0 0 1 17.5 17.5L32 54Z"/>
+      <path class="fill" id="lockHeartFill" d="M32 54 10.5 33.8a12.4 12.4 0 0 1 17.5-17.5L32 20.3l4-4a12.4 12.4 0 0 1 17.5 17.5L32 54Z"/>
+    </svg>
   </div>
-  <div class="lock-zone">WIB</div>
-  <div class="lock-track" aria-hidden="true"><div class="lock-fill" id="lockFill"></div></div>
-</div>
 
 <script>
   /* Reload selalu kembali ke halaman awal */
@@ -1152,6 +1200,26 @@
     heart.appendChild(path);
     romanceEl.appendChild(heart);
   }
+
+  // Side garlands — mirrored vines with leaves, tiny hearts & string lights
+  const garlandArt = `
+    <path class="garland-stem" d="M60 0 C 34 110, 88 210, 62 330 C 36 450, 88 560, 60 680 C 42 760, 62 830, 58 900"/>
+    <path class="garland-leaf" d="M62 110 C 44 96, 40 74, 52 58 C 66 74, 68 96, 62 110 Z"/>
+    <path class="garland-leaf" d="M60 260 C 78 246, 82 224, 70 208 C 56 224, 54 246, 60 260 Z"/>
+    <path class="garland-leaf" d="M62 430 C 44 416, 40 394, 52 378 C 66 394, 68 416, 62 430 Z"/>
+    <path class="garland-leaf" d="M60 580 C 78 566, 82 544, 70 528 C 56 544, 54 566, 60 580 Z"/>
+    <path class="garland-heart" transform="translate(34,150) scale(0.8)" d="M12 20.6 4.5 13.3a4.6 4.6 0 0 1 6.5-6.5l1 1 1-1a4.6 4.6 0 0 1 6.5 6.5L12 20.6Z"/>
+    <path class="garland-heart" transform="translate(76,500) scale(0.7)" d="M12 20.6 4.5 13.3a4.6 4.6 0 0 1 6.5-6.5l1 1 1-1a4.6 4.6 0 0 1 6.5 6.5L12 20.6Z"/>
+    <circle class="garland-light" cx="58" cy="60" r="3" style="--tw:-0.8s"/>
+    <circle class="garland-light" cx="62" cy="330" r="3.4" style="--tw:-0.4s"/>
+    <circle class="garland-light" cx="70" cy="520" r="3" style="--tw:-1.6s"/>
+    <circle class="garland-light" cx="60" cy="680" r="3.4" style="--tw:-1.2s"/>
+    <circle class="garland-light" cx="56" cy="800" r="3" style="--tw:-2s"/>
+  `;
+  const garlandLeft = document.querySelector('.side-ornament.left svg');
+  const garlandRight = document.querySelector('.side-ornament.right svg');
+  garlandLeft.innerHTML = garlandArt;
+  garlandRight.innerHTML = '<g transform="translate(120,0) scale(-1,1)">' + garlandArt + '</g>';
 
   function spawnBurst(clientX, clientY) {
     const r = ambientEl.getBoundingClientRect();
@@ -1476,7 +1544,10 @@
   const lockH = document.getElementById('lockH');
   const lockM = document.getElementById('lockM');
   const lockS = document.getElementById('lockS');
-  const lockFill = document.getElementById('lockFill');
+  const lockHeartFill = document.getElementById('lockHeartFill');
+  const LOCK_HEART_LEN = lockHeartFill.getTotalLength();
+  lockHeartFill.style.strokeDasharray = LOCK_HEART_LEN;
+  lockHeartFill.style.strokeDashoffset = LOCK_HEART_LEN;
   const params = new URLSearchParams(window.location.search);
   const override = Date.parse(params.get('target') || '');
   const TARGET = Number.isFinite(override) ? override : new Date('2027-01-01T00:00:00+07:00').getTime();
@@ -1509,7 +1580,7 @@
     lockH.textContent = pad(Math.floor(total / 3600));
     lockM.textContent = pad(Math.floor((total % 3600) / 60));
     lockS.textContent = pad(total % 60);
-    lockFill.style.transform = 'scaleX(' + Math.min(1, Math.max(0, 1 - remaining / WINDOW_MS)).toFixed(4) + ')';
+    lockHeartFill.style.strokeDashoffset = (LOCK_HEART_LEN * (1 - Math.min(1, Math.max(0, 1 - remaining / WINDOW_MS)))).toFixed(1);
   }
 
   if (params.has('preview') || params.has('unlock') || Date.now() >= TARGET) {
@@ -1552,7 +1623,10 @@
 
   /* Loading screen — waits for photos, then melts into the letter */
   const loader = document.getElementById('loader');
-  const loaderFill = document.getElementById('loaderFill');
+  const loaderProgress = document.getElementById('loaderProgress');
+  const LOADER_RING_LEN = loaderProgress.getTotalLength();
+  loaderProgress.style.strokeDasharray = LOADER_RING_LEN;
+  loaderProgress.style.strokeDashoffset = LOADER_RING_LEN;
   const imgs = Array.from(document.querySelectorAll('.photo'));
   const minDwell = reduceMotion ? 300 : 1850;
   const startAt = performance.now();
@@ -1562,7 +1636,7 @@
   function finishLoader() {
     const wait = Math.max(0, minDwell - (performance.now() - startAt));
     setTimeout(() => {
-      loaderFill.style.transform = 'scaleX(1)';
+      loaderProgress.style.strokeDashoffset = '0';
       setTimeout(() => {
         loader.classList.add('is-done');
         booted = true;
@@ -1584,7 +1658,7 @@
   Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
     img.addEventListener('load', () => {
       loadedCount++;
-      loaderFill.style.transform = 'scaleX(' + (0.06 + (loadedCount / imgs.length) * 0.9).toFixed(3) + ')';
+      loaderProgress.style.strokeDashoffset = (LOADER_RING_LEN * (1 - (0.06 + (loadedCount / imgs.length) * 0.94))).toFixed(1);
       res();
     }, { once: true });
     img.addEventListener('error', res, { once: true });
