@@ -178,6 +178,18 @@
     transform: scaleY(0);
     will-change: transform;
   }
+  .thread-bead {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 12px 3px rgba(201, 162, 75, 0.55);
+    transform: translate(-50%, 0);
+    will-change: transform;
+  }
 
   /* Chapters */
   .chapter {
@@ -256,6 +268,15 @@
     background: radial-gradient(circle at 35% 30%, #C99AA9, #9E6377);
     transform: translateX(-50%);
     box-shadow: 0 3px 8px rgba(74, 46, 53, 0.22);
+    animation: seal-beat 2.8s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes seal-beat {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    10%      { transform: translateX(-50%) scale(1.22); }
+    20%      { transform: translateX(-50%) scale(1); }
+    30%      { transform: translateX(-50%) scale(1.16); }
+    42%      { transform: translateX(-50%) scale(1); }
   }
   .c4 .chapter-copy, .c5 .chapter-copy {
     background: rgba(244, 236, 230, 0.05);
@@ -435,72 +456,111 @@
   }
   .c5.in-view .primary { opacity: 1; transform: translate3d(0, 0, 0); }
 
-  /* Functional navigation anchors */
-  .anchor-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(184, 136, 154, 0.55);
-    background: rgba(244, 236, 230, 0.7);
-    color: var(--plum);
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 200ms var(--ease), background-color 200ms var(--ease);
-  }
-  .anchor-btn:hover { transform: translateY(-2px); }
-  .anchor-btn:active { transform: scale(0.96); }
-  .anchor-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
-  .c4 .anchor-btn {
-    border-color: rgba(201, 162, 75, 0.5);
-    background: rgba(244, 236, 230, 0.08);
-    color: var(--paper);
-  }
-  .c4 .anchor-btn:hover { background: rgba(244, 236, 230, 0.16); }
-  .down-cue {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 1px solid rgba(184, 136, 154, 0.55);
-    color: var(--plum);
-    display: grid;
-    place-items: center;
-    text-decoration: none;
-    animation: cue-bob 2.6s ease-in-out infinite;
-  }
-  .down-cue svg { width: 17px; height: 17px; }
-  @keyframes cue-bob {
-    0%, 100% { transform: translateY(0); opacity: 0.75; }
-    50%      { transform: translateY(5px); opacity: 1; }
-  }
-
-  /* Outro */
+  /* Finale — rings close in, gold heart draws itself */
   .outro {
     background: var(--plum-deep);
-    padding: 30px 28px 68px;
+    min-height: 72svh;
+    padding: 60px 28px 110px;
     display: flex;
+    align-items: center;
     justify-content: center;
   }
-  .outro-ring {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    border: 1px solid rgba(201, 162, 75, 0.45);
+  .finale {
+    position: relative;
+    width: 220px;
+    height: 220px;
     display: grid;
     place-items: center;
-    color: var(--paper);
-    text-decoration: none;
-    transition: transform 220ms var(--ease), background-color 220ms var(--ease);
   }
-  .outro-ring:hover { transform: translateY(-2px); background: rgba(244, 236, 230, 0.1); }
-  .outro-ring svg { width: 18px; height: 18px; }
+  .finale-rings {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 1100ms var(--ease), transform 1300ms var(--ease);
+  }
+  .outro.in-view .finale-rings { opacity: 1; transform: scale(1); animation: ring-breathe 14s ease-in-out 1.4s infinite; }
+  .finale-rings circle { fill: none; stroke: rgba(201, 162, 75, 0.4); stroke-width: 0.9; }
+  .finale-heart { width: 92px; height: 92px; overflow: visible; }
+  .finale-heart path {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 132;
+    stroke-dashoffset: 132;
+    transition: stroke-dashoffset 2300ms var(--ease) 350ms;
+    filter: drop-shadow(0 0 10px rgba(201, 162, 75, 0.35));
+  }
+  .outro.in-view .finale-heart path { stroke-dashoffset: 0; }
+
+  /* Falling petals — daylight chapters only */
+  .petal {
+    position: absolute;
+    top: -4%;
+    width: 9px;
+    height: 13px;
+    border-radius: 70% 30% 70% 30%;
+    background: linear-gradient(135deg, #EDD0CB, #D8A7A7);
+    opacity: 0;
+    animation: petal-fall var(--dur, 13s) linear infinite;
+    animation-delay: var(--delay, 0s);
+    will-change: transform, opacity;
+  }
+  @keyframes petal-fall {
+    0%   { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+    12%  { opacity: var(--peak, 0.5); }
+    85%  { opacity: var(--peak, 0.5); }
+    100% { transform: translate3d(var(--dx, 60px), 108vh, 0) rotate(340deg); opacity: 0; }
+  }
+  body.is-night .petal { display: none; }
+
+  /* Interactive delights */
+  .tap-ring {
+    position: absolute;
+    z-index: 6;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    pointer-events: none;
+    animation: tap-ring 700ms var(--ease) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes tap-ring {
+    0%   { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+    100% { transform: translate(-50%, -50%) scale(9); opacity: 0; }
+  }
+  .charge-heart {
+    position: absolute;
+    z-index: 6;
+    pointer-events: none;
+    animation: charge-grow var(--charge, 1.4s) ease-out forwards;
+    will-change: transform, opacity;
+  }
+  .charge-heart path { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes charge-grow {
+    0%   { transform: translate(-50%, -50%) scale(0.5); opacity: 0.5; }
+    100% { transform: translate(-50%, -50%) scale(1.6); opacity: 1; }
+  }
+  .trail-dot {
+    position: absolute;
+    z-index: 5;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+    pointer-events: none;
+    animation: trail-fade 640ms ease-out forwards;
+    will-change: transform, opacity;
+  }
+  body.is-night .trail-dot { background: rgba(246, 239, 232, 0.8); }
+  @keyframes trail-fade {
+    0%   { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+    100% { transform: translate(-50%, -30px) scale(0.4); opacity: 0; }
+  }
 
   /* Progress dots */
   .progress-nav {
@@ -729,7 +789,11 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     perspective: 900px;
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+    transition: opacity 800ms var(--ease) 120ms, transform 800ms var(--ease) 120ms;
   }
+  body.is-booted .envelope { opacity: 1; transform: translateY(0) scale(1); }
   .env-body {
     position: absolute;
     inset: 0;
@@ -864,7 +928,7 @@
 <nav class="progress-nav" id="progressNav" aria-label="Navigasi bab"></nav>
 
 <main class="page" id="page">
-  <div class="thread-rail" aria-hidden="true"><div class="thread-fill" id="threadFill"></div></div>
+  <div class="thread-rail" aria-hidden="true"><div class="thread-fill" id="threadFill"></div><div class="thread-bead" id="threadBead"></div></div>
 
   <section class="chapter c1" id="ch1" data-chapter="0">
     <div class="chapter-inner">
@@ -876,9 +940,6 @@
         </div>
       </div>
       <div class="chapter-copy" data-slot="s1"></div>
-      <a class="down-cue" href="#ch2" aria-label="Lanjut ke bawah">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13M6 13l6 6 6-6"/></svg>
-      </a>
     </div>
   </section>
 
@@ -917,10 +978,6 @@
         </div>
       </div>
       <div class="chapter-copy" data-slot="s4"></div>
-      <a class="anchor-btn" href="#ch5">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
-        <span>Satu Pesan Terakhir Untukmu</span>
-      </a>
     </div>
   </section>
 
@@ -937,10 +994,16 @@
     </div>
   </section>
 
-  <footer class="outro">
-    <a class="outro-ring" href="#ch1" aria-label="Kembali ke awal">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg>
-    </a>
+  <footer class="outro" id="outro">
+    <div class="finale" aria-hidden="true">
+      <svg class="finale-rings" viewBox="0 0 200 200">
+        <circle cx="86" cy="100" r="62"/>
+        <circle cx="114" cy="100" r="62"/>
+      </svg>
+      <svg class="finale-heart" viewBox="0 0 64 64">
+        <path d="M32 54 10.5 33.8a12.4 12.4 0 0 1 17.5-17.5L32 20.3l4-4a12.4 12.4 0 0 1 17.5 17.5L32 54Z"/>
+      </svg>
+    </div>
   </footer>
 
   <div class="grain" aria-hidden="true"></div>
@@ -983,6 +1046,11 @@
 </div>
 
 <script>
+  /* Reload selalu kembali ke halaman awal */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+
   const COPY = {
     s1: {
       headline: 'Babak Terbaik di Tahun 2026',
@@ -1206,10 +1274,13 @@
   const chapters = Array.from(document.querySelectorAll('.chapter'));
   const nav = document.getElementById('progressNav');
   const threadFill = document.getElementById('threadFill');
+  const threadBead = document.getElementById('threadBead');
   const parallaxWraps = Array.from(document.querySelectorAll('.parallax-wrap'));
   const dots = [];
   let activeChapter = 0;
   let ticking = false;
+  let booted = false;
+  const pendingReveal = new Set();
 
   chapters.forEach((ch, i) => {
     const d = document.createElement('button');
@@ -1223,7 +1294,17 @@
 
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) entry.target.classList.add('in-view');
+      if (!entry.isIntersecting) return;
+      if (!booted) { pendingReveal.add(entry.target); return; }
+      entry.target.classList.add('in-view');
+      if (!entry.target.dataset.celebrated && !reduceMotion) {
+        entry.target.dataset.celebrated = '1';
+        const card = entry.target.querySelector('.photo-card, .mirror-stack');
+        if (card) {
+          const r = card.getBoundingClientRect();
+          spawnBurst(r.left + r.width / 2, Math.max(80, r.top + 40));
+        }
+      }
     });
   }, { threshold: 0.16 });
   chapters.forEach(ch => revealObserver.observe(ch));
@@ -1252,6 +1333,8 @@
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       threadFill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+      const railH = threadFill.parentElement.clientHeight;
+      threadBead.style.transform = 'translate(-50%, ' + (p * (railH - 7)).toFixed(1) + 'px)';
       const vh = window.innerHeight;
       parallaxWraps.forEach(w => {
         const r = w.getBoundingClientRect();
@@ -1280,11 +1363,113 @@
   document.addEventListener('click', (e) => {
     if (document.body.classList.contains('is-locked')) return;
     spawnBurst(e.clientX, e.clientY);
+    spawnTapRing(e.clientX, e.clientY);
     if (document.body.classList.contains('is-night')) {
       const r = ambientEl.getBoundingClientRect();
       fxExplode(e.clientX - r.left, e.clientY - r.top);
     }
   });
+
+  // Ambient petals for daylight chapters
+  for (let i = 0; i < 7; i++) {
+    const petal = document.createElement('span');
+    petal.className = 'petal';
+    petal.style.left = (5 + Math.random() * 90).toFixed(1) + '%';
+    petal.style.setProperty('--dur', (11 + Math.random() * 9).toFixed(1) + 's');
+    petal.style.setProperty('--delay', (-Math.random() * 18).toFixed(1) + 's');
+    petal.style.setProperty('--dx', ((Math.random() - 0.5) * 160).toFixed(0) + 'px');
+    petal.style.setProperty('--peak', (0.35 + Math.random() * 0.35).toFixed(2));
+    romanceEl.appendChild(petal);
+  }
+
+  function spawnTapRing(clientX, clientY) {
+    const r = ambientEl.getBoundingClientRect();
+    const ring = document.createElement('span');
+    ring.className = 'tap-ring';
+    ring.style.left = (clientX - r.left).toFixed(0) + 'px';
+    ring.style.top = (clientY - r.top).toFixed(0) + 'px';
+    ambientEl.appendChild(ring);
+    setTimeout(() => ring.remove(), 720);
+  }
+
+  // Press & hold anywhere — a heart fills up, then blooms bigger
+  let charge = null;
+  document.addEventListener('pointerdown', (e) => {
+    if (document.body.classList.contains('is-locked')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    charge = { x: e.clientX, y: e.clientY, t: performance.now(), el: null };
+    if (!reduceMotion) {
+      const r = ambientEl.getBoundingClientRect();
+      const size = 34;
+      const h = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      h.setAttribute('viewBox', '0 0 24 24');
+      h.setAttribute('class', 'charge-heart');
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+      h.style.left = (e.clientX - r.left).toFixed(0) + 'px';
+      h.style.top = (e.clientY - r.top).toFixed(0) + 'px';
+      h.style.setProperty('--charge', '1.6s');
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', heartPath);
+      h.appendChild(p);
+      ambientEl.appendChild(h);
+      charge.el = h;
+    }
+  });
+  document.addEventListener('pointerup', (e) => {
+    if (!charge) return;
+    const held = performance.now() - charge.t;
+    if (charge.el) charge.el.remove();
+    const moved = Math.hypot(e.clientX - charge.x, e.clientY - charge.y) > 60;
+    if (!moved && held > 550 && !document.body.classList.contains('is-locked')) {
+      const r = ambientEl.getBoundingClientRect();
+      const n = Math.min(12, 6 + Math.floor(held / 400));
+      for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+          spawnBurst(charge.x + (Math.random() - 0.5) * 70, charge.y + (Math.random() - 0.5) * 40);
+        }, i * 70);
+      }
+      if (document.body.classList.contains('is-night')) {
+        fxExplode(charge.x - r.left, charge.y - r.top);
+      }
+    }
+    charge = null;
+  });
+
+  // Gentle cursor light trail (desktop)
+  let lastTrail = 0;
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || reduceMotion) return;
+    const now = performance.now();
+    if (now - lastTrail < 90) return;
+    lastTrail = now;
+    const r = ambientEl.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right) return;
+    const dot = document.createElement('span');
+    dot.className = 'trail-dot';
+    dot.style.left = (e.clientX - r.left).toFixed(0) + 'px';
+    dot.style.top = (e.clientY - r.top).toFixed(0) + 'px';
+    ambientEl.appendChild(dot);
+    setTimeout(() => dot.remove(), 660);
+  });
+
+  // Finale celebration at the end of the story
+  const outro = document.getElementById('outro');
+  let outroCelebrated = false;
+  const outroObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      outro.classList.add('in-view');
+      if (!outroCelebrated && !reduceMotion) {
+        outroCelebrated = true;
+        const r = ambientEl.getBoundingClientRect();
+        fxExplode(r.width * 0.5, r.height * 0.32);
+        setTimeout(() => fxExplode(r.width * 0.3, r.height * 0.26), 280);
+        setTimeout(() => fxExplode(r.width * 0.7, r.height * 0.26), 560);
+      }
+    });
+  }, { threshold: 0.4 });
+  outroObserver.observe(outro);
 
   /* Kunci sampai 00:00:00 WIB (1 Januari 2027) */
   const lockScreen = document.getElementById('lockScreen');
@@ -1380,6 +1565,10 @@
       loaderFill.style.transform = 'scaleX(1)';
       setTimeout(() => {
         loader.classList.add('is-done');
+        booted = true;
+        document.body.classList.add('is-booted');
+        pendingReveal.forEach(el => el.classList.add('in-view'));
+        pendingReveal.clear();
         setTimeout(() => {
           loader.classList.add('is-hidden');
           spawnBurst(window.innerWidth / 2, ambientEl.clientHeight * 0.45);
